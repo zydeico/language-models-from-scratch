@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>lmfs chat — your model, your server</title>
+<meta name="description" content="Chat GUI for a language model trained with language-models-from-scratch by Daniel Vázquez.">
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <div class="logo" aria-hidden="true">lm</div>
+    <div>
+      <h1>lmfs chat</h1>
+      <p id="model-info">connecting…</p>
+    </div>
+  </div>
+  <div class="top-actions">
+    <button id="theme-toggle" type="button" title="Toggle dark / light">◐</button>
+    <button id="clear-chat" type="button">Clear chat</button>
+  </div>
+</header>
+
+<div id="demo-banner" class="banner" hidden>
+  <strong>Demo mode.</strong> No checkpoint is loaded, so replies are
+  placeholders that echo your message. Train a model, restart the server
+  with <code>MODEL_CHECKPOINT</code> and <code>TOKENIZER_PATH</code> set,
+  and this same GUI serves your model.
+</div>
+
+<main id="chat" class="chat" aria-live="polite">
+  <div class="empty" id="empty-state">
+    <h2>Talk to your model</h2>
+    <p>Trained from scratch with
+      <em>language-models-from-scratch</em> — tokenizer, transformer,
+      SFT, and this server, all yours.</p>
+    <div class="suggestions">
+      <button type="button" class="chip">What is a language model?</button>
+      <button type="button" class="chip">Explain attention like I am five</button>
+      <button type="button" class="chip">Write a haiku about tokens</button>
+    </div>
+  </div>
+</main>
+
+<section class="controls" aria-label="Generation controls">
+  <label>Temperature <span id="temperature-value">0.80</span>
+    <input id="temperature" type="range" min="0" max="2" step="0.05" value="0.8">
+  </label>
+  <label>Top-p <span id="top-p-value">0.95</span>
+    <input id="top-p" type="range" min="0.1" max="1" step="0.01" value="0.95">
+  </label>
+  <label>Max tokens <span id="max-tokens-value">256</span>
+    <input id="max-tokens" type="range" min="16" max="1024" step="16" value="256">
+  </label>
+  <label class="system-label">System prompt
+    <input id="system-prompt" type="text" value="You are a helpful assistant.">
+  </label>
+</section>
+
+<form id="composer" class="composer">
+  <textarea id="input" rows="2" placeholder="Message your model…  (Enter to send, Shift+Enter for a new line)"
+            autocomplete="off"></textarea>
+  <div class="composer-side">
+    <span id="token-counter" title="Rough estimate, ~4 characters per token">~0 tokens</span>
+    <button id="send" type="submit">Send</button>
+  </div>
+</form>
+
+<footer>
+  <span>lmfs chat · Daniel Vázquez · <span id="status">checking /health…</span></span>
+  <span>Private: prompts never leave this server · <code>POST /chat/stream</code></span>
+</footer>
+
+<script src="/static/app.js"></script>
+</body>
+</html>

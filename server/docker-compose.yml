@@ -1,0 +1,50 @@
+# Local / single-server deployment. From the repo root:
+#   docker compose -f server/docker-compose.yml up --build
+# Put checkpoints/last.pt + checkpoints/tokenizer.json in ./checkpoints
+# first, or just run it -- no checkpoint means demo mode.
+services:
+  chat:
+    build:
+      context: ..
+      dockerfile: server/Dockerfile
+    # Private-first: bind to localhost; reach it via LAN/Tailscale/
+    # WireGuard or your own reverse proxy. Change to "8000:8000" only
+    # if you deliberately want LAN-wide access.
+    ports:
+      - "127.0.0.1:8000:8000"
+    environment:
+      MODEL_DEVICE: cpu
+      RATE_LIMIT_PER_MINUTE: "60"
+      # API_KEY: change-me   # optional owner password/key
+    volumes:
+      - ../checkpoints:/models:ro
+    restart: unless-stopped
+    # GPU (Linux + NVIDIA Container Toolkit): uncomment and use a CUDA
+    # base image in the Dockerfile.
+    # deploy:
+    #   resources:
+    #     reservations:
+    #       devices:
+    #         - driver: nvidia
+    #           count: 1
+    #           capabilities: [gpu]
+
+  # Optional reverse proxy for your own domain/LAN (Caddy). Private
+  # access via Tailscale/WireGuard needs no proxy at all.
+  # Point deploy/Caddyfile at your domain, then:
+  #   docker compose -f server/docker-compose.yml --profile proxy up
+  caddy:
+    image: caddy:2
+    profiles: ["proxy"]
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ../deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+    depends_on:
+      - chat
+    restart: unless-stopped
+
+volumes:
+  caddy_data:

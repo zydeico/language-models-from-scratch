@@ -1,0 +1,10 @@
+# Optional Caddy reverse proxy for your OWN server/domain.
+# Private-first alternative: skip this and use Tailscale/WireGuard.
+# Replace the domain, point DNS at this server, then either
+# `caddy run --config deploy/Caddyfile` or the compose `proxy` profile.
+chat.example.com {
+	reverse_proxy chat:8000
+	# For a non-Docker uvicorn on the same host use:
+	# reverse_proxy 127.0.0.1:8000
+	encode gzip
+}

@@ -1,0 +1,26 @@
+# systemd unit for a VPS / home server (docs/15-deploy-chat-server.md).
+# Adjust User, WorkingDirectory, and paths, then:
+#   sudo cp deploy/systemd/lmfs-chat.service /etc/systemd/system/
+#   sudo systemctl daemon-reload && sudo systemctl enable --now lmfs-chat
+[Unit]
+Description=lmfs private chat server (GUI + /chat API, no external APIs)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=lmfs
+WorkingDirectory=/opt/language-models-from-scratch
+EnvironmentFile=-/opt/language-models-from-scratch/server/.env
+Environment=HOST=127.0.0.1 PORT=8000
+ExecStart=/opt/language-models-from-scratch/.venv/bin/uvicorn server.app:app --host 127.0.0.1 --port 8000
+Restart=on-failure
+RestartSec=5
+# Hardening: the model only needs to read its checkpoint.
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ReadOnlyPaths=/opt/language-models-from-scratch
+
+[Install]
+WantedBy=multi-user.target

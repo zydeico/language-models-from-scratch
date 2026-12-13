@@ -100,6 +100,34 @@ flowchart TD
 sample generations: [results/RESULTS.md](results/RESULTS.md).
 Initial loss sanity check: $\ln(49152) \approx 10.8$.
 
+## Private chat server & GUI
+
+Serve **your own SLM** — and only your SLM — from your own machine,
+with a browser chat GUI. **No external APIs, no telemetry, no CDNs:
+prompts never leave your server, and it works offline / air-gapped.**
+
+```bash
+pip install -r requirements.txt -r server/requirements-server.txt
+MODEL_CHECKPOINT=checkpoints/last.pt TOKENIZER_PATH=checkpoints/tokenizer.json \
+  make serve-chat
+# open http://127.0.0.1:8000
+```
+
+The GUI (no build step, vanilla JS) has streaming replies, message
+bubbles with code blocks and copy buttons, temperature/top-p/
+max-tokens sliders, an editable system prompt, dark/light mode, and a
+clear demo-mode banner when no checkpoint is loaded yet. The server
+exposes this project's own plain endpoints — `POST /chat`,
+`POST /chat/stream` (SSE), `GET /health`, `GET /model` — with an
+optional owner `API_KEY`. Private-first defaults: binds to
+`127.0.0.1`; reach it from your devices over LAN, Tailscale, or
+WireGuard, or run it in Docker on your own VPS.
+
+Guides: [15 · Private chat server](docs/15-deploy-chat-server.md) ·
+[16 · Private deployment costs](docs/16-deployment-costs.md)
+(home hardware ~$0–10/mo, own VPS ~$5–15/mo, estimates Dec 2026).
+
+
 ## Documentation
 
 1. [Foundations](docs/01-foundations.md) — what an LM is, tokens, embeddings
@@ -116,7 +144,9 @@ Initial loss sanity check: $\ln(49152) \approx 10.8$.
 12. [Running locally](docs/12-running-locally.md) — specs, setup, Hugging Face data
 13. [MoE](docs/13-moe.md) — mixture-of-experts implementation
 14. [FlashAttention + YaRN](docs/14-flash-attention-yarn.md) — fast attention, 4k→32k context
-15. [Glossary](docs/glossary.md) — 45+ terms, one line each
+15. [Private chat server](docs/15-deploy-chat-server.md) — GUI + /chat API, no external APIs
+16. [Private deployment costs](docs/16-deployment-costs.md) — own hardware/VPS, LAN, Tailscale/WireGuard
+17. [Glossary](docs/glossary.md) — 45+ terms, one line each
 
 Notebooks: [tokenizer](notebooks/01_tokenizer.ipynb) ·
 [train tiny model](notebooks/02_train_tiny_model.ipynb) ·
@@ -130,6 +160,7 @@ Notebooks: [tokenizer](notebooks/01_tokenizer.ipynb) ·
 - [x] MoE layer implementation (`src/lmfs/moe.py`, [docs/13-moe.md](docs/13-moe.md))
 - [x] FlashAttention kernel notes and long-context (YaRN) example ([docs/14-flash-attention-yarn.md](docs/14-flash-attention-yarn.md))
 - [x] GGUF export script for llama.cpp (`scripts/export_gguf.py`)
+- [x] Private chat server + GUI (`server/`, [docs/15](docs/15-deploy-chat-server.md)) — self-hosted SLM only, no external APIs
 - [ ] Spanish (es-MX) documentation mirror
 
 ## Citation

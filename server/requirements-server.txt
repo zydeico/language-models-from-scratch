@@ -1,0 +1,4 @@
+# Chat server + GUI (docs/15-deploy-chat-server.md)
+# Core model deps live in ../requirements.txt (torch, numpy).
+fastapi>=0.110
+uvicorn[standard]>=0.29
