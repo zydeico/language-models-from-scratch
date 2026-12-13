@@ -1,0 +1,20 @@
+{"system": "You are a helpful assistant.", "user": "What is the capital of France?", "assistant": "The capital of France is Paris."}
+{"system": "You are a helpful assistant.", "user": "What is 2 + 2?", "assistant": "2 + 2 = 4."}
+{"system": "You are a helpful assistant.", "user": "Explain attention simply.", "assistant": "Attention lets each word look back at earlier words and decide which ones matter most."}
+{"system": "You are a helpful assistant.", "user": "What does a tokenizer do?", "assistant": "A tokenizer cuts text into tokens, the pieces a model reads and predicts."}
+{"system": "You are a helpful assistant.", "user": "Why is the sky blue?", "assistant": "Air scatters blue sunlight more than other colors, so the sky looks blue."}
+{"system": "You are a helpful assistant.", "user": "Translate hello to Spanish.", "assistant": "Hello in Spanish is hola."}
+{"system": "You are a helpful assistant.", "user": "Name a primary color.", "assistant": "Red is a primary color."}
+{"system": "You are a helpful assistant.", "user": "What is 10 divided by 2?", "assistant": "10 divided by 2 is 5."}
+{"system": "You are a helpful assistant.", "user": "Who wrote Romeo and Juliet?", "assistant": "William Shakespeare wrote Romeo and Juliet."}
+{"system": "You are a helpful assistant.", "user": "What planet is closest to the Sun?", "assistant": "Mercury is closest to the Sun."}
+{"system": "You are a helpful assistant.", "user": "Give a tip for studying.", "assistant": "Study in short focused sessions and test yourself often."}
+{"system": "You are a helpful assistant.", "user": "What is gravity?", "assistant": "Gravity is the attraction between objects with mass."}
+{"system": "You are a helpful assistant.", "user": "How many days are in a week?", "assistant": "There are seven days in a week."}
+{"system": "You are a helpful assistant.", "user": "What is the capital of Brazil?", "assistant": "The capital of Brazil is Brasília."}
+{"system": "You are a helpful assistant.", "user": "Write a haiku about rain.", "assistant": "Soft rain on rooftops / silver threads in quiet streets / earth smells new again."}
+{"system": "You are a helpful assistant.", "user": "What is 15 percent of 200?", "assistant": "15 percent of 200 is 30."}
+{"system": "You are a helpful assistant.", "user": "Define photosynthesis.", "assistant": "Photosynthesis is how plants turn sunlight, water, and air into food and oxygen."}
+{"system": "You are a helpful assistant.", "user": "What language is spoken in Mexico?", "assistant": "Spanish is the most widely spoken language in Mexico."}
+{"system": "You are a helpful assistant.", "user": "How do you make tea?", "assistant": "Boil water, pour it over tea leaves, steep for a few minutes, then serve."}
+{"system": "You are a helpful assistant.", "user": "What is a neural network?", "assistant": "A neural network is layers of simple units that learn patterns from examples."}

@@ -1,0 +1,49 @@
+# Glossary (45 terms)
+
+- **Attention** — mechanism letting each token weigh earlier tokens.
+- **Autoregressive** — generating one token at a time, feeding it back.
+- **Batch** — sequences processed together; measured in tokens at scale.
+- **bf16** — 16-bit float format; training/serving default.
+- **BPE** — byte-pair encoding; merge frequent pairs into tokens.
+- **Causal mask** — blocks attention to future tokens.
+- **Checkpoint** — saved weights (+ optimizer) for resume/serving.
+- **Chinchilla** — compute-optimal ≈20 tokens/parameter.
+- **Context window** — max tokens the model can attend to.
+- **Continuous batching** — admitting requests mid-decode for throughput.
+- **Cross-entropy** — training loss; $-\log P(\text{true token})$.
+- **Decode** — token-by-token generation phase (bandwidth-bound).
+- **Dedup** — removing exact/near duplicate training documents.
+- **Distillation** — training a small student on a big teacher's outputs.
+- **DPO** — direct preference optimization without a reward model.
+- **Embedding** — learned vector for a token.
+- **EOS** — end-of-sequence special token.
+- **FlashAttention** — tiled attention; never materializes $T\times T$.
+- **FLOPs** — floating-point operations; training $C \approx 6ND$.
+- **GGUF** — quantized model format for llama.cpp/edge inference.
+- **GQA** — grouped-query attention; shared K/V heads, smaller KV cache.
+- **Gradient clipping** — cap global grad norm (here 1.0) for stability.
+- **GPTQ/AWQ** — post-training INT4 quantization methods.
+- **KV cache** — stored keys/values so decode costs one position/token.
+- **Logits** — raw scores over the vocab before softmax.
+- **MFU** — model FLOPs utilization; fraction of peak hardware FLOPs used.
+- **MinHash** — sketch estimating Jaccard similarity for near-dedup.
+- **MoE** — mixture of experts; sparse MLP routing per token.
+- **Packing** — concatenating documents into fixed blocks, no padding.
+- **Perplexity** — $e^{\text{loss}}$; effective choices per token.
+- **Pipeline parallel** — layers split across GPUs.
+- **Prefill** — parallel prompt-processing phase (compute-bound).
+- **Quantization** — fewer bits per weight (INT8/INT4) for size/speed.
+- **RAG** — retrieval-augmented generation; answer from retrieved docs.
+- **Residual stream** — the per-position vector every layer updates.
+- **RLHF** — RL from human feedback (reward model + PPO).
+- **RMSNorm** — root-mean-square normalization, no mean centering.
+- **RoPE** — rotary position embeddings; relative distance by rotation.
+- **Sampling** — drawing from the distribution (temperature/top-k/top-p).
+- **SFT** — supervised fine-tuning on chat examples.
+- **Softmax** — turns logits into probabilities.
+- **Speculative decoding** — draft model proposes, big model verifies.
+- **SwiGLU** — gated MLP: $W_{down}(\text{SiLU}(W_gx)\odot W_ux)$.
+- **Temperature** — sampling sharpness; 0 = greedy.
+- **Tensor parallel** — matrices split across GPUs in a node.
+- **Tokenizer** — text ⇄ token ids (here: BPE from scratch).
+- **ZeRO/FSDP** — sharding optimizer/grads/weights across data-parallel GPUs.

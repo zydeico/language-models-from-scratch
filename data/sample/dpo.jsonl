@@ -1,0 +1,10 @@
+{"prompt": "What is 2 + 2?", "chosen": "2 + 2 = 4.", "rejected": "2 + 2 = 5."}
+{"prompt": "Capital of France?", "chosen": "Paris.", "rejected": "London."}
+{"prompt": "Explain gravity.", "chosen": "Gravity attracts objects with mass toward each other.", "rejected": "Gravity is magic glue."}
+{"prompt": "Is the Earth flat?", "chosen": "No, the Earth is an oblate spheroid.", "rejected": "Yes, it is flat."}
+{"prompt": "Translate cat to Spanish.", "chosen": "Gato.", "rejected": "Perro."}
+{"prompt": "What is 10 - 3?", "chosen": "7.", "rejected": "13."}
+{"prompt": "Name a fruit.", "chosen": "Apple.", "rejected": "Carrot is a fruit."}
+{"prompt": "How many legs does a spider have?", "chosen": "Eight.", "rejected": "Six."}
+{"prompt": "Boiling point of water at sea level?", "chosen": "100 degrees Celsius.", "rejected": "50 degrees Celsius."}
+{"prompt": "Who painted the Mona Lisa?", "chosen": "Leonardo da Vinci.", "rejected": "Picasso."}

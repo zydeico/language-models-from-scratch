@@ -1,0 +1,12 @@
+cff-version: 1.2.0
+message: "If you use this repository, please cite it as below."
+title: "Language Models From Scratch: SLM and LLM Reference Implementation"
+version: 1.0.0
+date-released: 2026-12-13
+authors:
+  - family-names: "Vázquez"
+    given-names: "Daniel"
+    email: "daniel.prolite@gmail.com"
+url: "https://www.jdanvz.com/blog/building-a-small-language-model-from-scratch"
+license: MIT
+keywords: [language-models, transformer, pytorch, tokenization, alignment, langchain]

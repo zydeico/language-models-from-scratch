@@ -1,0 +1,16 @@
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+checkpoints/
+*.pt
+*.pth
+*.safetensors
+*.gguf
+data/raw/
+data/processed/
+wandb/
+runs/
+.DS_Store

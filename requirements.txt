@@ -1,0 +1,6 @@
+torch>=2.2
+numpy>=1.26
+# Optional: serving and LangChain integration
+# fastapi>=0.110
+# uvicorn>=0.29
+# langchain-core>=0.2
