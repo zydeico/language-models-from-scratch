@@ -65,3 +65,23 @@ python3 scripts/train_tokenizer.py
 python3 scripts/prepare_data.py --seq-len 128
 # documents=64 blocks=... seq_len=128 tokens=...
 ```
+
+## Getting real data from Hugging Face
+
+The sample data proves the pipeline; real training uses real corpora.
+Install the optional dependencies and use the downloader, which
+streams (no giant download) and writes this repo's JSONL format:
+
+```bash
+pip install -r requirements-data.txt
+python3 scripts/download_hf_data.py --dataset roneneldan/TinyStories \
+    --split train --limit 10000 --streaming \
+    --output data/hf/tinystories-10k.jsonl
+python3 scripts/train_tokenizer.py --input data/hf/tinystories-10k.jsonl --vocab-size 8192
+python3 scripts/prepare_data.py --input data/hf/tinystories-10k.jsonl --seq-len 512
+```
+
+Dataset choices (TinyStories, WikiText, OpenWebText, FineWeb sample,
+Cosmopedia, OpenAssistant for SFT, UltraFeedback for DPO), licenses,
+gated datasets/tokens, streaming vs downloading, and conversion
+examples: [12-running-locally.md](12-running-locally.md#real-data-from-hugging-face).

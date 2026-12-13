@@ -17,6 +17,7 @@ import torch
 import torch.nn as nn
 import torch.nn.functional as F
 from .config import ModelConfig
+from .yarn import yarn_frequencies, yarn_attention_factor
 
 class RMSNorm(nn.Module):
     """Normalize by root-mean-square only (no mean centering, no bias).
@@ -26,10 +27,19 @@ class RMSNorm(nn.Module):
     def forward(self, x):
         return x * torch.rsqrt(x.pow(2).mean(-1, keepdim=True) + self.eps) * self.weight
 
-def rope_tables(seq_len: int, head_dim: int, theta: float, device, dtype):
+def rope_tables(seq_len: int, head_dim: int, theta: float, device, dtype,
+                yarn_scale: float = 1.0, yarn_original_max_seq_len: int = 4096):
     """Rotary embeddings: rotate pairs of Q/K dimensions by angle pos*theta_i.
-    Relative distance falls out of the geometry: q_m . k_n depends on m-n."""
-    freqs = 1.0 / (theta ** (torch.arange(0, head_dim, 2, device=device).float() / head_dim))
+    Relative distance falls out of the geometry: q_m . k_n depends on m-n.
+    With yarn_scale > 1, frequencies get YaRN NTK-by-parts scaling for
+    long context (src/lmfs/yarn.py, docs/14-flash-attention-yarn.md)."""
+    if yarn_scale > 1.0:
+        freqs = torch.tensor(
+            yarn_frequencies(head_dim, theta, yarn_scale,
+                             yarn_original_max_seq_len),
+            device=device, dtype=torch.float32)
+    else:
+        freqs = 1.0 / (theta ** (torch.arange(0, head_dim, 2, device=device).float() / head_dim))
     angles = torch.outer(torch.arange(seq_len, device=device).float(), freqs)
     return angles.cos().to(dtype), angles.sin().to(dtype)
 
@@ -65,7 +75,12 @@ class Attention(nn.Module):
         # repeat KV heads to match query heads (GQA)
         rep = cfg.n_heads // cfg.n_kv_heads
         k_r = k.repeat_interleave(rep, dim=1); v_r = v.repeat_interleave(rep, dim=1)
-        y = F.scaled_dot_product_attention(q, k_r, v_r, is_causal=(T > 1 and kv_cache is None))
+        # SDPA dispatches to FlashAttention on CUDA (fp16/bf16), a fused
+        # kernel on MPS, and the math fallback on CPU. See
+        # docs/14-flash-attention-yarn.md for backend selection/verification.
+        scale = yarn_attention_factor(cfg.yarn_scale) / math.sqrt(cfg.head_dim)
+        y = F.scaled_dot_product_attention(
+            q, k_r, v_r, is_causal=(T > 1 and kv_cache is None), scale=scale)
         return self.o_proj(y.transpose(1, 2).contiguous().view(B, T, cfg.d_model)), new_cache
 
 class SwiGLU(nn.Module):
@@ -83,11 +98,25 @@ class Block(nn.Module):
     def __init__(self, cfg: ModelConfig):
         super().__init__()
         self.attn_norm, self.mlp_norm = RMSNorm(cfg.d_model), RMSNorm(cfg.d_model)
-        self.attn, self.mlp = Attention(cfg), SwiGLU(cfg)
+        self.attn = Attention(cfg)
+        if cfg.use_moe:
+            from .moe import MixtureOfExperts
+            self.mlp = MixtureOfExperts(
+                cfg.d_model, cfg.d_ff, num_experts=cfg.num_experts,
+                top_k=cfg.moe_top_k, capacity_factor=cfg.moe_capacity_factor)
+        else:
+            self.mlp = SwiGLU(cfg)
+        self.last_aux_loss = None
     def forward(self, x, cos, sin, kv_cache=None):
         a, cache = self.attn(self.attn_norm(x), cos, sin, kv_cache)
         x = x + a
-        return x + self.mlp(self.mlp_norm(x)), cache
+        h = self.mlp_norm(x)
+        if isinstance(self.mlp, SwiGLU):
+            self.last_aux_loss = None
+            return x + self.mlp(h), cache
+        y, aux = self.mlp(h)          # MoE returns load-balancing loss
+        self.last_aux_loss = aux
+        return x + y, cache
 
 class LanguageModel(nn.Module):
     def __init__(self, cfg: ModelConfig):
@@ -107,16 +136,24 @@ class LanguageModel(nn.Module):
     def forward(self, idx, targets=None, kv_caches=None):
         B, T = idx.shape
         offset = kv_caches[0][0].shape[2] if kv_caches else 0
-        cos, sin = rope_tables(offset + T, self.cfg.head_dim, self.cfg.rope_theta, idx.device, self.embed.weight.dtype)
+        cos, sin = rope_tables(offset + T, self.cfg.head_dim, self.cfg.rope_theta,
+                               idx.device, self.embed.weight.dtype,
+                               yarn_scale=self.cfg.yarn_scale,
+                               yarn_original_max_seq_len=self.cfg.yarn_original_max_seq_len)
         cos, sin = cos[offset:], sin[offset:]
         x = self.embed(idx); new_caches = []
         for i, layer in enumerate(self.layers):
             x, cache = layer(x, cos, sin, kv_caches[i] if kv_caches else None)
             new_caches.append(cache)
         logits = self.lm_head(self.final_norm(x))
+        aux = [layer.last_aux_loss for layer in self.layers
+               if layer.last_aux_loss is not None]
+        self.last_aux_loss = (torch.stack(aux).mean() if aux else None)
         loss = None
         if targets is not None:
             loss = F.cross_entropy(logits.view(-1, logits.size(-1)), targets.view(-1))
+            if self.last_aux_loss is not None:
+                loss = loss + self.cfg.moe_aux_loss_coef * self.last_aux_loss
         return logits, loss, new_caches
 
     @torch.no_grad()

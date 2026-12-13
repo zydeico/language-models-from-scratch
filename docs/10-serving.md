@@ -51,3 +51,39 @@ curl -X POST localhost:8000/generate -d '{"prompt": "The capital of France is"}'
 Time-to-first-token (prefill), tokens/sec (decode), p95 under load,
 KV-cache memory per concurrent user, quantization level vs quality on
 *your* eval set — measure all five before choosing hardware.
+
+## Export to GGUF and run with llama.cpp
+
+`scripts/export_gguf.py` converts a checkpoint to GGUF (llama.cpp's
+format) with a pure-Python writer (`src/lmfs/gguf.py`: header,
+metadata, tensor infos, alignment — no numpy/torch needed to write or
+inspect the container). Tensor names map to llama.cpp conventions
+(`token_embd`, `blk.N.attn_q`, `blk.N.ffn_gate`, ...). Export F16,
+then quantize with llama.cpp's own tool:
+
+```bash
+python3 scripts/export_gguf.py --checkpoint checkpoints/last.pt \
+    --tokenizer checkpoints/tokenizer.json \
+    --output model-f16.gguf --dtype f16
+# wrote model-f16.gguf: N tensors, X MB, dtype=f16
+# verified header: magic=GGUF version=3 tensors=N
+
+# Quantize (build llama.cpp first: github.com/ggml-org/llama.cpp)
+./llama-quantize model-f16.gguf model-q8_0.gguf Q8_0     # ~1 byte/param
+./llama-quantize model-f16.gguf model-q4_k_m.gguf Q4_K_M # ~0.5 byte/param
+
+# Run
+./llama-cli -m model-q4_k_m.gguf -p "The capital of France is" -n 50
+# The capital of France is Paris...
+```
+
+Q8_0 is near-lossless and the safe default; Q4_K_M roughly halves
+the size again with small quality cost — measure both on your eval
+set ([09-evaluation.md](09-evaluation.md)).
+
+**Compatibility honesty**: the container, metadata, and architecture
+(RMSNorm/RoPE/GQA/SwiGLU) match llama.cpp's llama implementation, but
+llama.cpp tokenization expects SentencePiece/BPE vocab metadata
+(`tokenizer.ggml.*`) and this repo's teaching BPE is not
+byte-compatible with it. Treat exports as faithful weight containers
+for inspection/conversion unless paired with a compatible vocab.

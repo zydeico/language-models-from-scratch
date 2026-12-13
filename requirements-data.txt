@@ -1,0 +1,5 @@
+# Optional: downloading datasets from Hugging Face
+# (scripts/download_hf_data.py, docs/12-running-locally.md)
+# Install with:  pip install -r requirements-data.txt
+datasets>=2.19
+huggingface_hub>=0.23

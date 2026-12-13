@@ -9,7 +9,7 @@ description = "Language Models From Scratch: reference SLM/LLM implementation by
 readme = "README.md"
 requires-python = ">=3.10"
 license = { text = "MIT" }
-authors = [{ name = "Daniel Vázquez", email = "daniel.prolite@gmail.com" }]
+authors = [{ name = "Daniel Vázquez" }]
 dependencies = ["torch>=2.2", "numpy>=1.26"]
 
 [project.optional-dependencies]

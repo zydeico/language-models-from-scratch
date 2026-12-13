@@ -64,7 +64,18 @@ RoPE base frequency scaling (NTK/YaRN) + continued training on long
 documents stretches 8k → 128k+. Attention cost $O(T^2)$ and KV cache
 (24,576 B/token at 350M; ~320 KB/token at 70B) become the serving bill.
 
+## MoE implementation in this repo
+
+MoE is implemented, not just documented: `src/lmfs/moe.py` (router
+top-k, SwiGLU experts, Switch load-balancing loss, capacity factor
+with token dropping, padding-mask handling), integrated behind
+`ModelConfig(use_moe=True, num_experts=8, moe_top_k=2)`. Full
+walkthrough, math, and expected output: [13-moe.md](13-moe.md).
+Try it: `python3 examples/moe_demo.py`. Long context (YaRN) and
+FlashAttention/SDPA notes: [14-flash-attention-yarn.md](14-flash-attention-yarn.md).
+
 ## Code reference
 
 `scripts/train_llm.py` (dry-run estimator; cluster launch documented,
-never faked), `src/lmfs/config.py:estimate_training`.
+never faked), `src/lmfs/config.py:estimate_training`,
+`src/lmfs/moe.py`, `examples/moe_demo.py`.

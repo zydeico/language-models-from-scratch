@@ -49,6 +49,25 @@ python3 scripts/train_llm.py --preset llm-70b --tokens 15e12   # dry-run cost le
 # FLOPs C=6ND = 6.300e+24 | 317 days on 512 GPUs at 45% MFU | $9.7M
 ```
 
+## Run it locally
+
+Minimum specs: any modern laptop (4 GB RAM, no GPU) trains the tiny
+model; the 350M SLM wants 16 GB RAM + an 8–16 GB GPU (RTX 3060/4090,
+M2/M3 Pro); 7B fine-tuning wants 24 GB VRAM; 70B is a cluster job
+(cost-estimated locally). Python 3.10+, PyTorch 2.2+.
+
+```bash
+git clone https://github.com/zydeico/language-models-from-scratch.git
+cd language-models-from-scratch
+python3 -m venv .venv && source .venv/bin/activate
+pip install -r requirements.txt
+python3 examples/quickstart.py
+```
+
+Full guide — specs by tier, step-by-step setup, Hugging Face datasets
+(TinyStories, WikiText, FineWeb, …), streaming vs downloading,
+troubleshooting: [docs/12-running-locally.md](docs/12-running-locally.md).
+
 ## Architecture
 
 ```mermaid
@@ -94,7 +113,10 @@ Initial loss sanity check: $\ln(49152) \approx 10.8$.
 9. [Evaluation](docs/09-evaluation.md) — perplexity, benchmarks, contamination
 10. [Serving](docs/10-serving.md) — prefill/decode, continuous batching, speculative decoding
 11. [LangChain](docs/11-langchain.md) — your model in chains, agents, RAG
-12. [Glossary](docs/glossary.md) — 45+ terms, one line each
+12. [Running locally](docs/12-running-locally.md) — specs, setup, Hugging Face data
+13. [MoE](docs/13-moe.md) — mixture-of-experts implementation
+14. [FlashAttention + YaRN](docs/14-flash-attention-yarn.md) — fast attention, 4k→32k context
+15. [Glossary](docs/glossary.md) — 45+ terms, one line each
 
 Notebooks: [tokenizer](notebooks/01_tokenizer.ipynb) ·
 [train tiny model](notebooks/02_train_tiny_model.ipynb) ·
@@ -105,9 +127,9 @@ Notebooks: [tokenizer](notebooks/01_tokenizer.ipynb) ·
 
 - [x] BPE tokenizer, transformer, training, SFT, DPO, quantization, serving
 - [x] LangChain wrapper + RAG example
-- [ ] MoE layer implementation (documented in the LLM guide)
-- [ ] FlashAttention kernel notes and long-context (YaRN) example
-- [ ] GGUF export script for llama.cpp
+- [x] MoE layer implementation (`src/lmfs/moe.py`, [docs/13-moe.md](docs/13-moe.md))
+- [x] FlashAttention kernel notes and long-context (YaRN) example ([docs/14-flash-attention-yarn.md](docs/14-flash-attention-yarn.md))
+- [x] GGUF export script for llama.cpp (`scripts/export_gguf.py`)
 - [ ] Spanish (es-MX) documentation mirror
 
 ## Citation
@@ -128,4 +150,4 @@ See also [CITATION.cff](CITATION.cff).
 MIT — see [LICENSE](LICENSE). Use it, teach with it, ship with it.
 Attribution appreciated.
 
-**Daniel Vázquez** · daniel.prolite@gmail.com · [jdanvz.com](https://www.jdanvz.com)
+**Daniel Vázquez** · [jdanvz.com](https://www.jdanvz.com)

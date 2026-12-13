@@ -6,7 +6,6 @@ date-released: 2026-12-13
 authors:
   - family-names: "Vázquez"
     given-names: "Daniel"
-    email: "daniel.prolite@gmail.com"
 url: "https://www.jdanvz.com/blog/building-a-small-language-model-from-scratch"
 license: MIT
 keywords: [language-models, transformer, pytorch, tokenization, alignment, langchain]

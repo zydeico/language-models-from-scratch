@@ -20,10 +20,22 @@ class ModelConfig:
     rope_theta: float = 10000.0
     dropout: float = 0.0
     tie_embeddings: bool = True
+    # Mixture-of-Experts (docs/13-moe.md); dense MLP when use_moe=False
+    use_moe: bool = False
+    num_experts: int = 8
+    moe_top_k: int = 2
+    moe_capacity_factor: float = 1.25
+    moe_aux_loss_coef: float = 0.01
+    # YaRN long-context RoPE scaling (docs/14-flash-attention-yarn.md)
+    yarn_scale: float = 1.0
+    yarn_original_max_seq_len: int | None = None  # defaults to max_seq_len
 
     def __post_init__(self):
         assert self.d_model % self.n_heads == 0, "d_model must divide by n_heads"
         assert self.n_heads % self.n_kv_heads == 0, "heads must group evenly into kv heads"
+        assert 1 <= self.moe_top_k <= self.num_experts
+        if self.yarn_original_max_seq_len is None:
+            self.yarn_original_max_seq_len = self.max_seq_len
         if self.d_ff is None:
             # SwiGLU has 3 matrices; 8/3*d keeps parameter count ~ a 4d GELU MLP.
             self.d_ff = int(round(8 * self.d_model / 3 / 64) * 64)
@@ -38,11 +50,22 @@ class ModelConfig:
         kv = self.n_kv_heads * self.head_dim
         attn = d * d + 2 * d * kv + d * d          # q, k, v, o
         mlp = 3 * d * self.d_ff                    # gate, up, down (SwiGLU)
+        if self.use_moe:                           # E experts + router
+            mlp = self.num_experts * mlp + d * self.num_experts
         norms = 2 * d                              # two RMSNorm weights
         per_layer = attn + mlp + norms
         embed = V * d
         head = 0 if self.tie_embeddings else V * d
         return embed + L * per_layer + d + head    # + final norm
+
+    def active_params(self) -> int:
+        """Parameters touched per token (MoE: top-k experts, not all E)."""
+        if not self.use_moe:
+            return self.num_params()
+        d, L = self.d_model, self.n_layers
+        expert = 3 * d * self.d_ff
+        idle = L * (self.num_experts - self.moe_top_k) * expert
+        return self.num_params() - idle
 
     def weight_bytes(self, bits: int = 16) -> float:
         return self.num_params() * bits / 8
